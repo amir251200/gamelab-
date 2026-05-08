@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Penjual - AMR Digital Printing</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- ROOT & VARIABLES --- */
+        :root {
+            --primary-purple: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --bg-dark: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: #1e293b;
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --accent-gray: #334155;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --sidebar-width: 260px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--accent-gray);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-purple);
+            border-bottom: 1px solid var(--accent-gray);
+        }
+
+        .nav-links {
+            margin-top: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            gap: 15px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-light);
+            background-color: rgba(139, 92, 246, 0.1);
+            border-left: 4px solid var(--primary-purple);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--accent-gray);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            height: 70px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            border-bottom: 1px solid var(--accent-gray);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* --- DASHBOARD CONTENT --- */
+        .content-padding {
+            padding: 2rem;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--accent-gray);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card h2 {
+            font-size: 1.8rem;
+            color: var(--text-light);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--accent-gray);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-gray);
+        }
+
+        .chart-caption {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Table Section */
+        .table-card {
+            background-color: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--accent-gray);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--accent-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: rgba(15, 23, 42, 0.5);
+            padding: 1rem 1.5rem;
+            color: var(--text-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--accent-gray);
+            font-size: 0.9rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .status-success { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .status-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+
+        /* --- MOBILE RESPONSIVE --- */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            aside {
+                left: -100%;
+            }
+            aside.active {
+                left: 0;
+            }
+            main {
+                margin-left: 0;
+                width: 100%;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            AMR ADMIN.
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-item active">
+                <span>🏠</span> Dashboard
+            </a>
+            <a href="#" class="nav-item">
+                <span>📦</span> Produk
+            </a>
+            <a href="#" class="nav-item">
+                <span>💳</span> Transaksi
+            </a>
+            <a href="#" class="nav-item">
+                <span>📊</span> Laporan
+            </a>
+            <a href="#" class="nav-item">
+                <span>⚙️</span> Pengaturan
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" style="width: 100%;">Keluar Akun</button>
+        </div>
+    </aside>
+
+    <main>
+        <div class="top-bar">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h3 id="page-title">Overview Dashboard</h3>
+            </div>
+            <div class="user-info">
+                <span>Halo, <strong>Admin AMR</strong></span>
+                <div style="width: 35px; height: 35px; background: var(--primary-purple); border-radius: 50%;"></div>
+            </div>
+        </div>
+
+        <div class="content-padding">
+            <div class="summary-grid">
+                <div class="stat-card">
+                    <p>Total Penjualan</p>
+                    <h2>Rp 12.450.000</h2>
+                </div>
+                <div class="stat-card">
+                    <p>Total Transaksi</p>
+                    <h2>142</h2>
+                </div>
+                <div class="stat-card">
+                    <p>Produk Terjual</p>
+                    <h2>310</h2>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Penjualan 1 Bulan Terakhir</h3>
+                    <canvas id="monthlyChart"></canvas>
+                    <p class="chart-caption">* Data dalam ribuan Rupiah (IDR)</p>
+                </div>
+                <div class="chart-container">
+                    <h3>Penjualan 1 Minggu Terakhir</h3>
+                    <canvas id="weeklyChart"></canvas>
+                    <p class="chart-caption">* Total transaksi harian</p>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>Transaksi Terbaru</h3>
+                    <button class="nav-item" style="padding: 0.5rem; font-size: 0.8rem; border: 1px solid var(--accent-gray); border-radius: 8px;">Lihat Semua</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Produk</th>
+                                <th>Email</th>
+                                <th>No. HP</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#DE-17150912</td>
+                                <td>Asset Kopi Premium</td>
+                                <td>user1@gmail.com</td>
+                                <td>08123456789</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>#DE-17150945</td>
+                                <td>Snack Keripik Mockup</td>
+                                <td>budi.santoso@yahoo.com</td>
+                                <td>08571122334</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>#DE-17151002</td>
+                                <td>Panduan Digital Printing</td>
+                                <td>clara99@outlook.com</td>
+                                <td>08998877665</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>#DE-17151120</td>
+                                <td>Asset Kopi Premium</td>
+                                <td>diana.pratama@gmail.com</td>
+                                <td>08112233445</td>
+                                <td><span class="status-badge status-success">Success</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Toggle Sidebar for Mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // --- CHART CONFIGURATIONS ---
+        
+        // 1. Monthly Chart (Line Chart)
+        const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctxMonthly, {
+            type: 'line',
+            data: {
+                labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                datasets: [{
+                    label: 'Pendapatan',
+                    data: [2500, 4200, 3100, 5650],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+
+        // 2. Weekly Chart (Bar Chart)
+        const ctxWeekly = document.getElementById('weeklyChart').getContext('2d');
+        new Chart(ctxWeekly, {
+            type: 'bar',
+            data: {
+                labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                datasets: [{
+                    label: 'Transaksi',
+                    data: [12, 19, 15, 8, 22, 30, 25],
+                    backgroundColor: '#8b5cf6',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+
+        // Handle window resize for mobile sidebar
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 992) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
